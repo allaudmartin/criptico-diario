@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crípticos online: resolvé crucigramas crípticos en español</title>
+<meta name="description" content="Jugá crípticos online gratis. Resolvé pistas con anagramas, charadas y palabras escondidas, y pedí ayuda con la definición, el indicador y el relleno.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#1d2b53">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:title" content="Crípticos online: resolvé crucigramas crípticos">
+<meta property="og:description" content="Pistas con anagramas, charadas y palabras escondidas. Pedí ayuda con la definición, el indicador y el relleno.">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Crípticos","description":"Juego online de crucigramas crípticos en español, con ayudas de definición, indicador y relleno.","inLanguage":"es","applicationCategory":"GameApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"ARS"}}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600&family=Young+Serif&display=swap">
+<style>
+:root{
+  --paper:#eef3f6; --grid:#d3dfe6; --ink:#1d2b53; --soft:#4d5b7c; --card:#fbfdfe;
+  --mark:#ffe45e; --ok:#2f7d4f; --bad:#c8372d; --line:#a9bac6;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--paper:#131d27; --grid:#1f2d3a; --ink:#e6edf3; --soft:#9db0c2; --card:#1a2733; --mark:#d9b92e; --ok:#63c28b; --bad:#ff7b6e; --line:#3a4d5f; color-scheme:dark;}
+}
+:root[data-theme="dark"]{--paper:#131d27; --grid:#1f2d3a; --ink:#e6edf3; --soft:#9db0c2; --card:#1a2733; --mark:#d9b92e; --ok:#63c28b; --bad:#ff7b6e; --line:#3a4d5f; color-scheme:dark;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px;color:var(--ink);font:400 17px/1.55 "Work Sans",system-ui,sans-serif;min-height:100vh}
+main{max-width:640px;margin:0 auto;padding:40px 20px 64px}
+h1{font:400 clamp(44px,12vw,76px)/1 "Young Serif",Georgia,serif;margin:0 0 14px;letter-spacing:-.01em}
+.lead{font-size:19px;max-width:34em;margin:0 0 28px;color:var(--soft)}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:4px;padding:22px 20px;box-shadow:5px 5px 0 var(--ink)}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}
+.nav button{width:42px;height:42px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:600 16px "Work Sans",sans-serif;border-radius:4px;cursor:pointer}
+.nav button[aria-current="true"]{background:var(--mark);color:#1d2b53}
+.nav button.done{border-color:var(--ok);color:var(--ok)}
+.nav button.done[aria-current="true"]{color:#1d2b53}
+.clue{font:400 clamp(24px,6vw,30px)/1.25 "Young Serif",Georgia,serif;margin:0 0 4px}
+.len{color:var(--soft);margin:0 0 20px}
+.boxes{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}
+.boxes input{width:44px;height:52px;text-align:center;font:600 24px "Work Sans",sans-serif;text-transform:uppercase;
+  border:2px solid var(--ink);border-radius:3px;background:var(--card);color:var(--ink);padding:0}
+.boxes input:focus-visible{outline:3px solid var(--ink);outline-offset:2px;background:var(--mark);color:#1d2b53}
+.boxes input.hint{border-style:dashed}
+.boxes.solved input{border-color:var(--ok);color:var(--ok);background:transparent}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{font:600 16px "Work Sans",sans-serif;padding:11px 18px;border-radius:4px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+.btn.main{background:var(--ink);color:var(--paper)}
+.btn:focus-visible,.nav button:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.msg{min-height:1.6em;margin:16px 0 0;font-weight:500}
+.msg.ok{color:var(--ok)} .msg.bad{color:var(--bad)}
+.why{margin:14px 0 0;padding:14px 16px;border-left:5px solid var(--mark);background:color-mix(in srgb,var(--mark) 18%,transparent)}
+.why b{font-weight:600}
+details{margin:28px 0 0;border-top:2px solid var(--ink);padding-top:16px}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0;max-width:36em}
+.end{margin:22px 0 0;font:400 22px/1.3 "Young Serif",Georgia,serif}
+.tools{margin-top:12px}
+.tips{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.tips li{padding:10px 14px;border:2px dashed var(--line);border-radius:4px}
+.btn:disabled{opacity:.5;cursor:default}
+[hidden]{display:none!important}
+@media (max-width:420px){.boxes input{width:38px;height:48px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Crípticos</h1>
+  <p class="lead">Cada pista esconde una definición y un truco de palabras. Encontrá la respuesta y escribila casillero por casillero.</p>
+
+ <noscript><p class="lead">Para jugar a los crípticos necesitás activar JavaScript en tu navegador.</p></noscript>
+  <div class="card">
+    <div class="nav" id="nav" role="tablist" aria-label="Pistas"></div>
+    <p class="clue" id="clue"></p>
+    <p class="len" id="len"></p>
+    <div class="boxes" id="boxes" role="group" aria-label="Respuesta"></div>
+    <div class="actions">
+      <button class="btn main" id="check">Comprobar</button>
+      <button class="btn" id="hint">Pedir una letra</button>
+      <button class="btn" id="show">Ver respuesta</button>
+    </div>
+    <div class="actions tools" role="group" aria-label="Ayudas">
+      <button class="btn" data-k="d">Definición</button>
+      <button class="btn" data-k="i">Indicador</button>
+      <button class="btn" data-k="f">Relleno</button>
+    </div>
+    <ul class="tips" id="tips"></ul>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    <div class="why" id="why" hidden></div>
+  </div>
+
+  <p class="end" id="end" hidden>Resolviste todas. Volvé pronto: se vienen más crípticos.</p>
+
+  <details>
+    <summary>Cómo se lee una pista</summary>
+    <p>Casi siempre hay dos partes: la <b>definición</b>, que suele estar al principio o al final, y un juego de palabras que arma la misma respuesta. En ese juego hay un <b>indicador</b>, la palabra que avisa qué truco usar (“desordenado” o “revueltas” avisan un anagrama; “escondido en” avisa que la respuesta está dentro de otras palabras), y el <b>relleno</b>, el material con el que se hace el truco (las letras a reordenar, la frase donde buscar). Si la pista suma piezas, es una charada. El número entre paréntesis es la cantidad de letras.</p>
+  </details>
+</main>
+
+<script>
+const P=[
+ {c:"Astro rey y nota musical",n:3,a:"SOL",d:"las dos partes: “astro rey” y “nota musical”",i:"esta pista no tiene: es una doble definición",f:"tampoco tiene: no hay juego de palabras",t:"Doble definición",e:"Las dos mitades definen la misma palabra: el astro rey es el SOL, y SOL también es una nota musical."},
+ {c:"Amor desordenado en la capital",n:4,a:"ROMA",d:"“la capital”",i:"“desordenado”",f:"“amor”",t:"Anagrama",e:"“Capital” es la definición. “Desordenado” avisa del anagrama: las letras de AMOR reordenadas forman ROMA."},
+ {c:"Metal precioso escondido en “mejor oso”",n:3,a:"ORO",d:"“metal precioso”",i:"“escondido en”",f:"“mejor oso”",t:"Palabra escondida",e:"“Escondido en” avisa que la respuesta está dentro de la frase: mej<b>OR O</b>so contiene ORO, el metal precioso."},
+ {c:"Dejar de hacer algo, con ceras revueltas",n:5,a:"CESAR",d:"“dejar de hacer algo”",i:"“revueltas”",f:"“ceras”",t:"Anagrama",e:"“Dejar de hacer algo” es la definición. “Revueltas” avisa del anagrama: las letras de CERAS reordenadas forman CESAR."},
+ {c:"Reptil que cambia de color: lugar de descanso y felino",n:8,a:"CAMALEON",d:"“reptil que cambia de color”",i:"no hay una palabra que avise: las piezas se suman (es una charada)",f:"“lugar de descanso” y “felino”",t:"Charada",e:"“Reptil que cambia de color” es la definición. El resto suma piezas: lugar de descanso (CAMA) + felino (LEÓN) = CAMALEÓN."}
+];
+let solved=new Set(), cur=0, state=P.map(p=>({v:Array(p.n).fill(""),h:Array(p.n).fill(false),r:{},done:false}));
+try{const s=JSON.parse(localStorage.getItem("cripticos-solved")||"[]");if(Array.isArray(s))s.forEach(i=>{if(P[i]){solved.add(i);state[i].done=true;state[i].v=P[i].a.split("")}})}catch(e){}
+const $=id=>document.getElementById(id);
+const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();
+function save(){try{localStorage.setItem("cripticos-solved",JSON.stringify([...solved]))}catch(e){}}
+function renderNav(){
+  $("nav").innerHTML="";
+  P.forEach((p,i)=>{
+    const b=document.createElement("button");
+    b.textContent=i+1; b.setAttribute("aria-label","Pista "+(i+1)+(solved.has(i)?", resuelta":""));
+    if(i===cur)b.setAttribute("aria-current","true");
+    if(solved.has(i))b.className="done";
+    b.onclick=()=>{cur=i;render()};
+    $("nav").appendChild(b);
+  });
+}
+function render(){
+  const p=P[cur], s=state[cur];
+  renderNav();
+  $("clue").textContent=p.c; $("len").textContent="("+p.n+" letras)";
+  const bx=$("boxes"); bx.innerHTML=""; bx.className="boxes"+(s.done?" solved":"");
+  for(let i=0;i<p.n;i++){
+    const inp=document.createElement("input");
+    inp.maxLength=1; inp.value=s.v[i]; inp.autocomplete="off"; inp.autocapitalize="characters"; inp.spellcheck=false;
+    inp.setAttribute("aria-label","Letra "+(i+1)+" de "+p.n);
+    if(s.h[i])inp.className="hint";
+    if(s.done)inp.readOnly=true;
+    inp.addEventListener("input",()=>{
+      const ch=norm(inp.value).replace(/[^A-ZÑ]/g,"").slice(-1);
+      inp.value=ch; s.v[i]=ch; $("msg").textContent=""; $("msg").className="msg";
+      if(ch&&bx.children[i+1])bx.children[i+1].focus();
+    });
+    inp.addEventListener("keydown",e=>{
+      if(e.key==="Backspace"&&!inp.value&&bx.children[i-1]){bx.children[i-1].focus()}
+      else if(e.key==="ArrowLeft"&&bx.children[i-1]){bx.children[i-1].focus()}
+      else if(e.key==="ArrowRight"&&bx.children[i+1]){bx.children[i+1].focus()}
+      else if(e.key==="Enter"){check()}
+    });
+    bx.appendChild(inp);
+  }
+  $("msg").textContent=""; $("msg").className="msg";
+  const w=$("why");
+  if(s.done){w.hidden=false;w.innerHTML="<b>"+p.t+".</b> "+p.e}else{w.hidden=true}
+  $("check").disabled=s.done; $("hint").disabled=s.done; $("show").disabled=s.done;
+  $("end").hidden=solved.size!==P.length;
+  renderTips();
+}
+function finish(i,msg,cls){
+  state[i].done=true; state[i].v=P[i].a.split("");
+  if(cls==="ok")solved.add(i); save(); render();
+  $("msg").textContent=msg; $("msg").className="msg "+cls;
+  if(cls==="ok"&&solved.size<P.length){const nx=P.findIndex((_,j)=>!solved.has(j));if(nx>=0)$("msg").textContent+=" Seguí con la pista "+(nx+1)+"."}
+}
+function check(){
+  const s=state[cur]; if(s.done)return;
+  if(s.v.some(x=>!x)){$("msg").textContent="Faltan letras: completá todos los casilleros.";$("msg").className="msg bad";return}
+  if(s.v.join("")===P[cur].a){finish(cur,"¡Correcto!","ok")}
+  else{$("msg").textContent="Todavía no. Revisá la definición y el truco, o pedí una letra.";$("msg").className="msg bad"}
+}
+function hint(){
+  const s=state[cur],a=P[cur].a; if(s.done)return;
+  const i=s.v.findIndex((x,k)=>x!==a[k]);
+  if(i<0){check();return}
+  s.v[i]=a[i]; s.h[i]=true; render();
+  $("boxes").children[i].focus();
+  $("msg").textContent="Letra "+(i+1)+": "+a[i]+".";
+}
+function show(){const s=state[cur]; if(!s.done)finish(cur,"Esta la mostramos nosotros. Mirá cómo se resuelve.","bad")}
+function renderTips(){
+  const r=state[cur].r,L={d:"Definición",i:"Indicador",f:"Relleno"},ul=$("tips");ul.innerHTML="";
+  ["d","i","f"].forEach(k=>{if(r[k]){const li=document.createElement("li");li.innerHTML="<b>"+L[k]+":</b> "+P[cur][k];ul.appendChild(li)}});
+  document.querySelectorAll("[data-k]").forEach(b=>b.disabled=!!r[b.dataset.k]);
+}
+document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{state[cur].r[b.dataset.k]=true;renderTips()});
+$("check").onclick=check; $("hint").onclick=hint; $("show").onclick=show;
+const first=P.findIndex((_,i)=>!solved.has(i)); cur=first>=0?first:0;
+render();
+</script>
+</body>
+</html>
