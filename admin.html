@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Administración: preparar una pista</title>
+<style>
+:root{color-scheme:light dark}
+body{font:16px/1.5 system-ui,sans-serif;max-width:640px;margin:0 auto;padding:24px 16px 48px}
+label{display:block;margin:14px 0 4px;font-weight:600}
+input,select{width:100%;padding:9px;font:inherit;box-sizing:border-box}
+button{padding:10px 16px;font:inherit;margin:16px 8px 0 0;cursor:pointer}
+pre{white-space:pre-wrap;word-break:break-word;border:1px solid;padding:12px;margin-top:16px}
+.err{color:#c8372d}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<h1>Preparar una pista</h1>
+<p>Pasá acá los datos de una pista enviada. Si es correcta, el resultado se copia al final de <code>pistas.json</code>, justo después de la última pista y antes del corchete final.</p>
+<label for="k">Tipo de pista</label>
+<select id="k"><option value="anagrama">Anagrama</option><option value="escondida">Palabra escondida</option><option value="doble">Doble definición</option><option value="charada">Charada</option></select>
+<label for="a">Respuesta</label><input id="a" autocomplete="off">
+<div id="wc"><label for="c" id="lc"></label><input id="c" autocomplete="off"></div>
+<div id="wd"><label for="d" id="ld"></label><input id="d" autocomplete="off"></div>
+<div id="wi"><label for="i" id="li"></label><input id="i" autocomplete="off"></div>
+<div id="wf"><label for="f" id="lf"></label><input id="f" autocomplete="off"></div>
+<label for="by">Nombre de quien la envió (opcional)</label><input id="by" autocomplete="off">
+<button id="go">Verificar y preparar</button><button id="cp" hidden>Copiar</button>
+<pre id="out" hidden></pre>
+<script>
+const norm=x=>x.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z]/g,"");
+const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
+const srt=x=>norm(x).split("").sort().join("");
+function build(k,o){
+  const A=norm(o.a||""); if(!A)throw new Error("Falta la respuesta.");
+  const q=x=>"“"+x+"”", r={n:A.length,a:A}, need=(...v)=>{if(v.some(x=>!x))throw new Error("Faltan datos: completá todos los campos.")};
+  if(k==="anagrama"){
+    need(o.c,o.d,o.i,o.f);
+    if(srt(o.f)!==srt(A)||norm(o.f)===A)throw new Error("Las letras del relleno no forman la respuesta (o son iguales a ella).");
+    Object.assign(r,{c:o.c,t:"Anagrama",d:q(o.d),i:q(o.i),f:q(o.f),e:q(cap(o.d))+" es la definición. "+q(cap(o.i))+" avisa del anagrama: las letras de "+o.f.toUpperCase()+" reordenadas forman "+A+"."});
+  }else if(k==="escondida"){
+    need(o.c,o.d,o.i,o.f);
+    const L=[];[...o.f].forEach((ch,j)=>{const l=norm(ch);if(l)L.push([l,j])});
+    const p=L.map(x=>x[0]).join("").indexOf(A);
+    if(p<0)throw new Error("La respuesta no está dentro de la frase.");
+    const a=L[p][1],b=L[p+A.length-1][1];
+    const m=o.f.slice(0,a)+"<b>"+o.f.slice(a,b+1)+"</b>"+o.f.slice(b+1);
+    Object.assign(r,{c:o.c,t:"Palabra escondida",d:q(o.d),i:q(o.i),f:q(o.f),e:q(cap(o.i))+" avisa que la respuesta está dentro de la frase: "+m+" contiene "+A+", que responde a "+q(o.d)+"."});
+  }else if(k==="doble"){
+    need(o.d,o.i);
+    Object.assign(r,{c:cap(o.d)+" y "+o.i,t:"Doble definición",d:"las dos partes: "+q(o.d)+" y "+q(o.i),i:"esta pista no tiene: es una doble definición",f:"tampoco tiene: no hay juego de palabras",e:"Las dos mitades son definiciones de la misma palabra: "+q(o.d)+" y "+q(o.i)+" describen a "+A+"."});
+  }else if(k==="charada"){
+    const P=o.p||[]; need(o.c,o.d);
+    if(P.length<2||P.some(x=>!x[0]||!x[1]))throw new Error("Poné al menos dos piezas con el formato descripción=PIEZA.");
+    if(P.map(x=>norm(x[1])).join("")!==A)throw new Error("Las piezas juntas no forman la respuesta.");
+    const nm=P.map(x=>q(x[0]));
+    Object.assign(r,{c:o.c,t:"Charada",d:q(o.d),i:"no hay una palabra que avise: las piezas se suman (es una charada)",f:nm.slice(0,-1).join(", ")+" y "+nm[nm.length-1],e:q(cap(o.d))+" es la definición. El resto suma piezas: "+P.map(x=>x[0]+" ("+norm(x[1])+")").join(" + ")+" = "+A+"."});
+  }else throw new Error("Tipo desconocido.");
+  if(o.by)r.by=o.by;
+  return r;
+}
+if(typeof module!=="undefined")module.exports={build,norm};
+const $=id=>document.getElementById(id);
+const T={anagrama:{c:"Pista completa",d:"Definición",i:"Indicador (por ejemplo, “desordenado”)",f:"Relleno (las letras que se reordenan)"},
+escondida:{c:"Pista completa",d:"Definición",i:"Indicador (por ejemplo, “escondido en”)",f:"Frase donde está escondida la respuesta"},
+doble:{c:"",d:"Primera definición",i:"Segunda definición",f:""},
+charada:{c:"Pista completa",d:"Definición",i:"",f:"Piezas, con el formato descripción=PIEZA; descripción=PIEZA"}};
+function labels(){const k=$("k").value;for(const f of "cdif"){const t=T[k][f];$("w"+f).hidden=!t;$("l"+f).textContent=t}}
+function go(){
+  const k=$("k").value,o={a:$("a").value,c:$("c").value.trim(),d:$("d").value.trim(),i:$("i").value.trim(),f:$("f").value.trim(),by:$("by").value.trim()},out=$("out");
+  out.hidden=false;out.className="";
+  try{
+    if(k==="charada")o.p=o.f.split(";").map(x=>x.split("=").map(y=>y.trim())).filter(x=>x[0]);
+    out.textContent=",\n"+JSON.stringify(build(k,o));$("cp").hidden=false;
+  }catch(e){out.className="err";out.textContent=e.message;$("cp").hidden=true}
+}
+$("k").onchange=labels;$("go").onclick=go;
+$("cp").onclick=()=>{navigator.clipboard.writeText($("out").textContent).then(()=>{$("cp").textContent="Copiado"},()=>{})};
+labels();
+</script>
+</body>
+</html>
