@@ -63,6 +63,14 @@ summary{cursor:pointer;font-weight:600}
 details p{margin:10px 0 0;max-width:36em}
 .end{margin:22px 0 0;font:400 22px/1.3 "Young Serif",Georgia,serif}
 .tools{margin-top:12px}
+.back{margin:0 0 14px}
+.hist{margin:34px 0 0}
+.hist h2{font:400 26px/1.2 "Young Serif",Georgia,serif;margin:0 0 12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;max-height:270px;overflow:auto;padding:3px}
+.chips button{padding:8px 12px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:600 15px "Work Sans",sans-serif;border-radius:4px;cursor:pointer}
+.chips button.done{border-color:var(--ok);color:var(--ok)}
+.chips button[aria-current="true"]{background:var(--mark);color:#1d2b53}
+.chips button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .send{margin:26px 0 0}
 .send a{color:var(--ink);font-weight:600}
 .day{margin:0 0 14px;color:var(--soft);font-weight:500}
@@ -81,6 +89,7 @@ details p{margin:10px 0 0;max-width:36em}
 
   <div class="card">
     <p class="day" id="day"></p>
+    <p class="back" id="backwrap" hidden><button class="btn" id="back">Ir a la pista de hoy</button></p>
     <p class="clue" id="clue"></p>
     <p class="len" id="len"></p>
     <div class="boxes" id="boxes" role="group" aria-label="Respuesta"></div>
@@ -101,6 +110,11 @@ details p{margin:10px 0 0;max-width:36em}
 
   <p class="end" id="end" hidden>Listo por hoy. Volvé mañana: te espera una pista nueva.</p>
 
+  <section class="hist" id="hist" hidden>
+    <h2>Pistas anteriores</h2>
+    <div class="chips" id="histlist"></div>
+  </section>
+
   <p class="send" id="send" hidden>¿Tenés una pista? <a id="sendlink" href="#" target="_blank" rel="noopener">Enviala acá</a>. La revisamos antes de publicarla.</p>
 
   <details>
@@ -116,22 +130,44 @@ fetch("pistas.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(P=>{
 const START="2026-12-05", TZ="America/Argentina/Buenos_Aires";
 const today=new Intl.DateTimeFormat("en-CA",{timeZone:TZ}).format(new Date());
 const dn=x=>Date.UTC(+x.slice(0,4),+x.slice(5,7)-1,+x.slice(8,10))/86400000;
-const p=P[(((dn(today)-dn(START))%P.length)+P.length)%P.length];
-const label=new Date(dn(today)*86400000+43200000).toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"});
+const ds=n=>new Date(n*86400000).toISOString().slice(0,10);
+const pick=d=>P[(((dn(d)-dn(START))%P.length)+P.length)%P.length];
+const lab=(d,o)=>new Date(dn(d)*86400000+43200000).toLocaleDateString("es-AR",Object.assign({timeZone:"UTC"},o));
 const $=id=>document.getElementById(id);
 const norm=x=>x.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();
-function fresh(){return{date:today,v:Array(p.n).fill(""),h:Array(p.n).fill(false),r:{},done:false,ok:false}}
-let s=fresh();
-try{const x=JSON.parse(localStorage.getItem("cripticos-dia")||"null");if(x&&x.date===today&&Array.isArray(x.v)&&x.v.length===p.n&&x.r)s=x}catch(e){}
-function save(){try{localStorage.setItem("cripticos-dia",JSON.stringify(s))}catch(e){}}
+function fresh(d){const n=pick(d).n;return{date:d,v:Array(n).fill(""),h:Array(n).fill(false),r:{},done:false,ok:false}}
+function store(){try{const m=JSON.parse(localStorage.getItem("cripticos-progreso")||"{}");return m&&typeof m==="object"?m:{}}catch(e){return{}}}
+function load(d){
+  const x=store()[d],n=pick(d).n;
+  if(x&&Array.isArray(x.v)&&x.v.length===n&&x.r)return x;
+  if(d===today){try{const o=JSON.parse(localStorage.getItem("cripticos-dia")||"null");if(o&&o.date===d&&Array.isArray(o.v)&&o.v.length===n&&o.r)return o}catch(e){}}
+  return fresh(d);
+}
+let cur=today,p=pick(cur),s=load(cur);
+function save(){try{const m=store();m[cur]=s;localStorage.setItem("cripticos-progreso",JSON.stringify(m))}catch(e){}}
 function msg(t,c){$("msg").textContent=t;$("msg").className="msg"+(c?" "+c:"")}
 function renderTips(){
   const L={d:"Definición",i:"Indicador",f:"Relleno"},ul=$("tips");ul.innerHTML="";
   ["d","i","f"].forEach(k=>{if(s.r[k]){const li=document.createElement("li");li.innerHTML="<b>"+L[k]+":</b> "+p[k];ul.appendChild(li)}});
   document.querySelectorAll("[data-k]").forEach(b=>b.disabled=!!s.r[b.dataset.k]);
 }
+function renderHist(){
+  const n=dn(today)-dn(START),box=$("histlist"),st=store();
+  box.innerHTML=""; $("hist").hidden=n<1;
+  for(let k=1;k<=n;k++){
+    const d=ds(dn(today)-k),b=document.createElement("button"),ok=st[d]&&st[d].done&&st[d].ok;
+    b.textContent=lab(d,{day:"numeric",month:"short"});
+    b.setAttribute("aria-label","Pista del "+lab(d,{day:"numeric",month:"long"})+(ok?", resuelta":""));
+    if(ok)b.className="done";
+    if(d===cur)b.setAttribute("aria-current","true");
+    b.onclick=()=>goTo(d);
+    box.appendChild(b);
+  }
+}
 function render(){
-  $("day").textContent="Pista de hoy, "+label+"."+(p.by?" Enviada por "+p.by+".":"");
+  const t=cur===today;
+  $("day").textContent=(t?"Pista de hoy, ":"Pista del ")+lab(cur,{weekday:"long",day:"numeric",month:"long"})+"."+(p.by?" Enviada por "+p.by+".":"");
+  $("backwrap").hidden=t;
   $("clue").textContent=p.c; $("len").textContent="("+p.n+" letras)";
   const bx=$("boxes"); bx.innerHTML=""; bx.className="boxes"+(s.done&&s.ok?" solved":"");
   for(let i=0;i<p.n;i++){
@@ -157,11 +193,13 @@ function render(){
   if(s.done){w.hidden=false;w.innerHTML="<b>"+p.t+".</b> "+p.e}else w.hidden=true;
   ["check","hint","show"].forEach(id=>$(id).disabled=s.done);
   $("end").hidden=!s.done;
-  renderTips();
+  $("end").textContent=t?"Listo por hoy. Volvé mañana: te espera una pista nueva.":"Listo. Podés volver a la pista de hoy o elegir otra del historial.";
+  renderTips(); renderHist();
 }
+function goTo(d){cur=d;p=pick(d);s=load(d);render();msg("");window.scrollTo({top:0,behavior:"smooth"})}
 function finish(ok){
   s.done=true;s.ok=ok;s.v=p.a.split("");save();render();
-  msg(ok?"¡Correcto! Volvé mañana para la pista siguiente.":"Esta la mostramos nosotros. Mirá cómo se resuelve.",ok?"ok":"bad");
+  msg(ok?"¡Correcto!"+(cur===today?" Volvé mañana para la pista siguiente.":""):"Esta la mostramos nosotros. Mirá cómo se resuelve.",ok?"ok":"bad");
 }
 function check(){
   if(s.done)return;
@@ -178,6 +216,7 @@ function hint(){
   msg("Letra "+(i+1)+": "+p.a[i]+".");
 }
 $("check").onclick=check; $("hint").onclick=hint; $("show").onclick=()=>{if(!s.done)finish(false)};
+$("back").onclick=()=>goTo(today);
 document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{s.r[b.dataset.k]=true;save();renderTips()});
 render();
 }).catch(()=>{document.getElementById("clue").textContent="No pudimos cargar la pista de hoy. Probá recargar la página."});
