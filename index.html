@@ -63,6 +63,9 @@ summary{cursor:pointer;font-weight:600}
 details p{margin:10px 0 0;max-width:36em}
 .end{margin:22px 0 0;font:400 22px/1.3 "Young Serif",Georgia,serif}
 .tools{margin-top:12px}
+.quota{margin:12px 0 0;color:var(--soft);font-size:15px}
+.who{margin:0 0 12px}
+.link{background:none;border:0;padding:0;font:inherit;font-weight:600;color:var(--ink);text-decoration:underline;cursor:pointer}
 .back{margin:0 0 14px}
 .hist{margin:34px 0 0}
 .hist h2{font:400 26px/1.2 "Young Serif",Georgia,serif;margin:0 0 12px}
@@ -79,16 +82,45 @@ details p{margin:10px 0 0;max-width:36em}
 .btn:disabled{opacity:.5;cursor:default}
 [hidden]{display:none!important}
 @media (max-width:420px){.boxes input{width:38px;height:48px}}
+
+:root{--a1:#ff6b81;--a2:#35d0c0;--a3:#ffd23f;--a4:#b8b0ff}
+h1.tiles{font:inherit;margin:0 0 18px;display:flex;flex-wrap:wrap;gap:6px}
+.tiles span{display:grid;place-items:center;width:clamp(34px,9.6vw,58px);aspect-ratio:1;font:400 clamp(22px,6.6vw,38px)/1 "Young Serif",Georgia,serif;color:#1d2b53;border:2px solid var(--ink);border-radius:7px;box-shadow:3px 3px 0 var(--ink);transform:rotate(var(--r));transition:transform .2s}
+.tiles span:hover{transform:rotate(0) translateY(-5px)}
+.tiles span:nth-child(4n+1){background:var(--a3)}
+.tiles span:nth-child(4n+2){background:var(--a1)}
+.tiles span:nth-child(4n+3){background:var(--a2)}
+.tiles span:nth-child(4n+4){background:var(--a4)}
+.card{box-shadow:6px 6px 0 var(--ink),12px 12px 0 var(--a3)}
+.btn{box-shadow:3px 3px 0 var(--ink);transition:transform .1s,box-shadow .1s}
+.btn:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.btn:active:not(:disabled){transform:translate(3px,3px);box-shadow:none}
+.btn.main{background:var(--a1);color:#1d2b53}
+.boxes input{border-radius:7px;box-shadow:2px 2px 0 var(--ink);transition:transform .12s}
+.boxes input:focus-visible{transform:translateY(-3px) scale(1.06)}
+.boxes.solved input{background:var(--a2);color:#1d2b53;border-color:var(--ink);animation:pop .55s both}
+@keyframes pop{40%{transform:translateY(-14px) rotate(-5deg)}}
+.badge{display:inline-block;margin-left:10px;padding:1px 11px;border:2px solid var(--ink);border-radius:999px;font:600 14px "Work Sans",sans-serif;color:#1d2b53;background:var(--a2)}
+.badge[data-d="Media"]{background:var(--a3)}
+.badge[data-d="Media-alta"]{background:var(--a1)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.top .day{margin:0 0 14px}
+.streak{padding:2px 12px;border:2px solid var(--ink);border-radius:999px;background:var(--a3);color:#1d2b53;font:600 14px "Work Sans",sans-serif}
+.share{margin:16px 0 0}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.confetti i{position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translate(var(--dx),105vh) rotate(var(--rot))}}
+@media (prefers-reduced-motion:reduce){.boxes.solved input,.confetti i{animation:none}.tiles span,.btn,.boxes input{transition:none}}
 </style>
 </head>
 <body>
 <main>
-  <h1>Crípticos</h1>
+  <h1 class="tiles" aria-label="Crípticos"><span aria-hidden="true" style="--r:-4deg">C</span><span aria-hidden="true" style="--r:3deg">R</span><span aria-hidden="true" style="--r:-2deg">Í</span><span aria-hidden="true" style="--r:4deg">P</span><span aria-hidden="true" style="--r:-3deg">T</span><span aria-hidden="true" style="--r:2deg">I</span><span aria-hidden="true" style="--r:-4deg">C</span><span aria-hidden="true" style="--r:3deg">O</span><span aria-hidden="true" style="--r:-2deg">S</span></h1>
   <p class="lead">Una pista nueva cada día. Encontrá la respuesta y escribila casillero por casillero.</p>
   <noscript><p class="lead">Para jugar necesitás activar JavaScript en tu navegador.</p></noscript>
 
   <div class="card">
-    <p class="day" id="day"></p>
+    <div class="top"><p class="day" id="day"></p><span class="streak" id="streak" hidden></span></div>
     <p class="back" id="backwrap" hidden><button class="btn" id="back">Ir a la pista de hoy</button></p>
     <p class="clue" id="clue"></p>
     <p class="len" id="len"></p>
@@ -103,15 +135,20 @@ details p{margin:10px 0 0;max-width:36em}
       <button class="btn" data-k="i">Indicador</button>
       <button class="btn" data-k="f">Relleno</button>
     </div>
+    <p class="quota">Cada ayuda se puede usar 5 veces por semana. Se renuevan los lunes.</p>
     <ul class="tips" id="tips"></ul>
     <p class="msg" id="msg" role="status" aria-live="polite"></p>
     <div class="why" id="why" hidden></div>
+    <div class="actions share" id="sharewrap" hidden><button class="btn main" id="share">Compartir mi resultado</button></div>
   </div>
 
   <p class="end" id="end" hidden>Listo por hoy. Volvé mañana: te espera una pista nueva.</p>
 
   <section class="hist" id="hist" hidden>
     <h2>Pistas anteriores</h2>
+    <p id="login" hidden>Para ver las pistas anteriores, iniciá sesión con tu cuenta de Google.</p>
+    <div id="gbtn" hidden></div>
+    <p class="who" id="who" hidden><span id="whoname"></span><button class="link" id="logout">Cerrar sesión</button></p>
     <div class="chips" id="histlist"></div>
   </section>
 
@@ -125,6 +162,7 @@ details p{margin:10px 0 0;max-width:36em}
 
 <script>
 const FORM_URL=""; /* pegá acá el link de tu formulario de envío de pistas */
+const CLIENT_ID=""; /* pegá acá el ID de cliente de Google para pedir inicio de sesión en el historial */
 if(FORM_URL){const a=document.getElementById("sendlink");a.href=FORM_URL;document.getElementById("send").hidden=false}
 fetch("pistas.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(P=>{
 const START="2026-12-05", TZ="America/Argentina/Buenos_Aires";
@@ -146,14 +184,23 @@ function load(d){
 let cur=today,p=pick(cur),s=load(cur);
 function save(){try{const m=store();m[cur]=s;localStorage.setItem("cripticos-progreso",JSON.stringify(m))}catch(e){}}
 function msg(t,c){$("msg").textContent=t;$("msg").className="msg"+(c?" "+c:"")}
+const LIM=5;
+function wk(){const n=dn(today),w=(new Date(n*86400000).getUTCDay()+6)%7;return ds(n-w)}
+function usage(){try{const u=JSON.parse(localStorage.getItem("cripticos-ayudas")||"null");if(u&&u.w===wk()&&u.c)return u}catch(e){}return{w:wk(),c:{}}}
+function left(k){return Math.max(0,LIM-(usage().c[k]||0))}
+function useHelp(k){const u=usage();u.c[k]=(u.c[k]||0)+1;try{localStorage.setItem("cripticos-ayudas",JSON.stringify(u))}catch(e){}}
 function renderTips(){
   const L={d:"Definición",i:"Indicador",f:"Relleno"},ul=$("tips");ul.innerHTML="";
   ["d","i","f"].forEach(k=>{if(s.r[k]){const li=document.createElement("li");li.innerHTML="<b>"+L[k]+":</b> "+p[k];ul.appendChild(li)}});
-  document.querySelectorAll("[data-k]").forEach(b=>b.disabled=!!s.r[b.dataset.k]);
+  document.querySelectorAll("[data-k]").forEach(b=>{const k=b.dataset.k;b.textContent=L[k]+" ("+left(k)+")";b.disabled=!!s.r[k]||s.done||left(k)<1});
+  $("hint").textContent="Pedir una letra ("+left("l")+")";$("hint").disabled=s.done||left("l")<1;
 }
 function renderHist(){
   const n=dn(today)-dn(START),box=$("histlist"),st=store();
-  box.innerHTML=""; $("hist").hidden=n<1;
+  const gated=!!CLIENT_ID&&!user;
+  box.innerHTML=""; $("hist").hidden=n<1; $("login").hidden=!gated; $("gbtn").hidden=!gated; box.hidden=gated;
+  $("who").hidden=gated||!CLIENT_ID; $("whoname").textContent=user?"Sesión iniciada: "+user.name+". ":"";
+  if(gated)return;
   for(let k=1;k<=n;k++){
     const d=ds(dn(today)-k),b=document.createElement("button"),ok=st[d]&&st[d].done&&st[d].ok;
     b.textContent=lab(d,{day:"numeric",month:"short"});
@@ -164,11 +211,32 @@ function renderHist(){
     box.appendChild(b);
   }
 }
+function renderExtra(){
+  const st=store();let c=0;
+  for(let k=0;dn(today)-k>=dn(START);k++){const x=st[ds(dn(today)-k)];if(x&&x.done&&x.ok)c++;else if(k>0)break}
+  $("streak").hidden=c<1;$("streak").textContent="Racha: "+c+(c===1?" día":" días");
+  $("sharewrap").hidden=!(s.done&&s.ok);
+}
+function boom(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const w=document.createElement("div"),C=["#ffd23f","#ff6b81","#35d0c0","#b8b0ff","#ffffff"];
+  w.className="confetti";w.setAttribute("aria-hidden","true");
+  for(let i=0;i<40;i++){const e=document.createElement("i");e.style.cssText="left:"+(Math.random()*100)+"%;background:"+C[i%5]+";--dx:"+((Math.random()-.5)*160)+"px;--rot:"+(Math.random()*720)+"deg;animation-delay:"+(Math.random()*.25)+"s";w.appendChild(e)}
+  document.body.appendChild(w);setTimeout(()=>w.remove(),2300);
+}
+function share(){
+  const used=s.h.some(Boolean)||Object.keys(s.r).length>0;
+  const t="Resolví el críptico del "+lab(cur,{day:"numeric",month:"long"})+(p.dif?" ("+p.dif.toLowerCase()+")":"")+(used?"":" sin usar ayudas")+". ¿Te animás a resolverlo?";
+  const u=location.origin+location.pathname;
+  if(navigator.share){navigator.share({text:t,url:u}).catch(()=>{})}
+  else if(navigator.clipboard){navigator.clipboard.writeText(t+" "+u).then(()=>msg("Copiado: pegalo donde quieras compartirlo.","ok"),()=>{})}
+}
 function render(){
   const t=cur===today;
   $("day").textContent=(t?"Pista de hoy, ":"Pista del ")+lab(cur,{weekday:"long",day:"numeric",month:"long"})+"."+(p.by?" Enviada por "+p.by+".":"");
   $("backwrap").hidden=t;
   $("clue").textContent=p.c; $("len").textContent="("+p.n+" letras)";
+  if(p.dif){const b=document.createElement("span");b.className="badge";b.dataset.d=p.dif;b.textContent=p.dif;$("len").appendChild(b)}
   const bx=$("boxes"); bx.innerHTML=""; bx.className="boxes"+(s.done&&s.ok?" solved":"");
   for(let i=0;i<p.n;i++){
     const inp=document.createElement("input");
@@ -176,6 +244,7 @@ function render(){
     inp.setAttribute("aria-label","Letra "+(i+1)+" de "+p.n);
     if(s.h[i])inp.className="hint";
     if(s.done)inp.readOnly=true;
+    if(s.done&&s.ok)inp.style.animationDelay=(i*70)+"ms";
     inp.addEventListener("input",()=>{
       const ch=norm(inp.value).replace(/[^A-Z]/g,"").slice(-1);
       inp.value=ch; s.v[i]=ch; save(); msg("");
@@ -194,11 +263,11 @@ function render(){
   ["check","hint","show"].forEach(id=>$(id).disabled=s.done);
   $("end").hidden=!s.done;
   $("end").textContent=t?"Listo por hoy. Volvé mañana: te espera una pista nueva.":"Listo. Podés volver a la pista de hoy o elegir otra del historial.";
-  renderTips(); renderHist();
+  renderTips(); renderHist(); renderExtra();
 }
 function goTo(d){cur=d;p=pick(d);s=load(d);render();msg("");window.scrollTo({top:0,behavior:"smooth"})}
 function finish(ok){
-  s.done=true;s.ok=ok;s.v=p.a.split("");save();render();
+  s.done=true;s.ok=ok;s.v=p.a.split("");save();render();if(ok)boom();
   msg(ok?"¡Correcto!"+(cur===today?" Volvé mañana para la pista siguiente.":""):"Esta la mostramos nosotros. Mirá cómo se resuelve.",ok?"ok":"bad");
 }
 function check(){
@@ -209,16 +278,26 @@ function check(){
 }
 function hint(){
   if(s.done)return;
+  if(left("l")<1){msg("Ya usaste las 5 letras de esta semana. Se renuevan el lunes.","bad");return}
   const i=s.v.findIndex((x,k)=>x!==p.a[k]);
   if(i<0){check();return}
-  s.v[i]=p.a[i];s.h[i]=true;save();render();
+  useHelp("l");s.v[i]=p.a[i];s.h[i]=true;save();render();
   $("boxes").children[i].focus();
   msg("Letra "+(i+1)+": "+p.a[i]+".");
 }
+let user=null;try{user=JSON.parse(localStorage.getItem("cripticos-user")||"null")}catch(e){}
+function onCred(r){try{const b=r.credential.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");const j=JSON.parse(decodeURIComponent(escape(atob(b))));user={name:j.given_name||j.name||"tu cuenta"};try{localStorage.setItem("cripticos-user",JSON.stringify(user))}catch(e){}render()}catch(e){}}
+function initGoogle(){
+  if(!CLIENT_ID)return;
+  const sc=document.createElement("script");sc.src="https://accounts.google.com/gsi/client";sc.async=true;
+  sc.onload=()=>{google.accounts.id.initialize({client_id:CLIENT_ID,callback:onCred});google.accounts.id.renderButton($("gbtn"),{theme:"outline",size:"large",locale:"es"})};
+  document.head.appendChild(sc);
+}
+$("logout").onclick=()=>{user=null;try{localStorage.removeItem("cripticos-user")}catch(e){}cur!==today?goTo(today):render()};
 $("check").onclick=check; $("hint").onclick=hint; $("show").onclick=()=>{if(!s.done)finish(false)};
-$("back").onclick=()=>goTo(today);
-document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{s.r[b.dataset.k]=true;save();renderTips()});
-render();
+$("back").onclick=()=>goTo(today);$("share").onclick=share;
+document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(s.r[k]||s.done||left(k)<1)return;useHelp(k);s.r[k]=true;save();renderTips()});
+initGoogle();render();
 }).catch(()=>{document.getElementById("clue").textContent="No pudimos cargar la pista de hoy. Probá recargar la página."});
 </script>
 

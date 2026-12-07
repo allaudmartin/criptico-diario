@@ -27,6 +27,7 @@ pre{white-space:pre-wrap;word-break:break-word;border:1px solid;padding:12px;mar
 <div id="wi"><label for="i" id="li"></label><input id="i" autocomplete="off"></div>
 <div id="wf"><label for="f" id="lf"></label><input id="f" autocomplete="off"></div>
 <label for="by">Nombre de quien la envió (opcional)</label><input id="by" autocomplete="off">
+<label for="dif">Dificultad</label><select id="dif"><option>Fácil</option><option>Media</option><option>Media-alta</option></select>
 <button id="go">Verificar y preparar</button><button id="cp" hidden>Copiar</button>
 <pre id="out" hidden></pre>
 <script>
@@ -59,6 +60,7 @@ function build(k,o){
     Object.assign(r,{c:o.c,t:"Charada",d:q(o.d),i:"no hay una palabra que avise: las piezas se suman (es una charada)",f:nm.slice(0,-1).join(", ")+" y "+nm[nm.length-1],e:q(cap(o.d))+" es la definición. El resto suma piezas: "+P.map(x=>x[0]+" ("+norm(x[1])+")").join(" + ")+" = "+A+"."});
   }else throw new Error("Tipo desconocido.");
   if(o.by)r.by=o.by;
+  if(o.dif)r.dif=o.dif;
   return r;
 }
 if(typeof module!=="undefined")module.exports={build,norm};
@@ -69,7 +71,7 @@ doble:{c:"",d:"Primera definición",i:"Segunda definición",f:""},
 charada:{c:"Pista completa",d:"Definición",i:"",f:"Piezas, con el formato descripción=PIEZA; descripción=PIEZA"}};
 function labels(){const k=$("k").value;for(const f of "cdif"){const t=T[k][f];$("w"+f).hidden=!t;$("l"+f).textContent=t}}
 function go(){
-  const k=$("k").value,o={a:$("a").value,c:$("c").value.trim(),d:$("d").value.trim(),i:$("i").value.trim(),f:$("f").value.trim(),by:$("by").value.trim()},out=$("out");
+  const k=$("k").value,o={a:$("a").value,c:$("c").value.trim(),d:$("d").value.trim(),i:$("i").value.trim(),f:$("f").value.trim(),by:$("by").value.trim(),dif:$("dif").value},out=$("out");
   out.hidden=false;out.className="";
   try{
     if(k==="charada")o.p=o.f.split(";").map(x=>x.split("=").map(y=>y.trim())).filter(x=>x[0]);
