@@ -183,7 +183,7 @@ const FORM_URL=""; /* pegá acá el link de tu formulario de envío de pistas */
 const CLIENT_ID=""; /* pegá acá el ID de cliente de Google para pedir inicio de sesión en el historial */
 if(FORM_URL){const a=document.getElementById("sendlink");a.href=FORM_URL;document.getElementById("send").hidden=false}
 fetch("pistas.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(P=>{
-const START="2026-12-08",DAY=86400000,H=82800000; /* 23:00 UTC = 20:00 en Argentina: a esa hora sale cada edición */
+const START="2026-12-14",DAY=86400000,H=82800000; /* 23:00 UTC = 20:00 en Argentina: a esa hora sale cada edición */
 const dn=x=>Date.UTC(+x.slice(0,4),+x.slice(5,7)-1,+x.slice(8,10))/DAY;
 const ds=n=>new Date(n*DAY).toISOString().slice(0,10);
 const lab=(n,o)=>new Date(n*DAY+43200000).toLocaleDateString("es-AR",Object.assign({timeZone:"UTC"},o));
